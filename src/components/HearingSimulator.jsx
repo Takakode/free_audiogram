@@ -34,16 +34,33 @@ export function HearingSimulator({ thresholds }) {
   const buildFilterChain = (context, source) => {
     const earThresholds = thresholds[ear];
     let lastNode = source;
+
+    // Peaking filters at each tested frequency with broad Q for smooth coverage
     FREQUENCIES.forEach(freq => {
+      const threshold = earThresholds[freq] ?? 0;
+      if (threshold <= 0) return;
       const filter = context.createBiquadFilter();
       filter.type = 'peaking';
       filter.frequency.value = freq;
-      filter.Q.value = 1.4;
-      const threshold = earThresholds[freq] ?? 0;
-      filter.gain.value = threshold > 0 ? -threshold : 0;
+      filter.Q.value = 0.9; // moderate bandwidth — broad enough to fill gaps, avoids stacking artifacts
+      filter.gain.value = -threshold;
       lastNode.connect(filter);
       lastNode = filter;
     });
+
+    // High-shelf for loss at and above the highest tested frequency
+    const freqsSorted = FREQUENCIES.filter(f => (earThresholds[f] ?? 0) > 0);
+    if (freqsSorted.length > 0) {
+      const highestFreq = freqsSorted[freqsSorted.length - 1];
+      const highThreshold = earThresholds[highestFreq];
+      const shelf = context.createBiquadFilter();
+      shelf.type = 'highshelf';
+      shelf.frequency.value = highestFreq;
+      shelf.gain.value = -highThreshold * 0.5; // partial shelf so it doesn't double-count the peak
+      lastNode.connect(shelf);
+      lastNode = shelf;
+    }
+
     return lastNode;
   };
 
