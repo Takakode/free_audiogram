@@ -35,14 +35,19 @@ function App() {
 
   return (
     <div className="container py-4">
-      <div className="d-flex align-items-center justify-content-between mb-4">
+      <div className="text-center mb-2">
         <h1 className="mb-0">FreeAudiogram</h1>
-        {hasResults && (
+      </div>
+      <p className="text-muted small text-center mb-4">
+        This test is not a substitute for a consultation with a qualified hearing health professional. Results are indicative only and intended for informational or recreational purposes.
+      </p>
+      {hasResults && (
+        <div className="d-flex justify-content-end mb-2">
           <button className="btn btn-outline-secondary" onClick={handleDownload}>
             Download results (CSV)
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       <TestControls onThresholdRecord={handleThresholdRecord} />
 
